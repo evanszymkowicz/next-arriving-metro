@@ -1,31 +1,19 @@
 // config.js
 module.exports = {
 	station: {
-		codes: ['E04'],	// Transfer stations will use two (e.g. ['A01', 'C01']).
+		// Transfer stations will use two (e.g. ['A01', 'C01']).
+		codes: ['E04'],	
 		name: 'Columbia Heights',
-		lines: ['GR', 'YL'],	// Green and Yellow lines serve this station
+		lines: ['GR', 'YL'],
 		directions: {
 			'1': 'Toward Branch Ave/Huntington',
 			'2': 'Toward Greenbelt/Mt Vernon Sq'
 		}
 	},
+	//	TODO: Radius and routes are hardcoded for now to Columbia Heights and four routes.
 	bus: {
-		routes: [
-			{
-				route: 'TBD',	// e.g. '52'
-				directions: [
-					{ label: 'Northbound',stopId: 'TBD' },
-					{ label: 'Southbound',stopId: 'TBD' }
-				]
-			},
-			{
-				route: 'TBD',
-				directions: [
-					{ label: 'Northbound',stopId: 'TBD' },
-					{ label: 'Southbound',stopId: 'TBD' }
-				]
-			}
-		]
+		radius: 500,
+		routes: ['D50', 'D5X', 'D60', 'D6X']
 	},
-	location: { lat: 38.9285,lon: -77.0322 }  // Columbia Heights Metro
+	location: { lat: 38.9285, lon: -77.0322 }
 };

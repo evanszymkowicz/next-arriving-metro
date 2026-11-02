@@ -12,7 +12,6 @@ single endpoint; the frontend polls it and renders arrivals, alerts, and weather
    endpoints on a schedule and caches the latest response in memory.
 2. **Frontend**: Static HTML/CSS/JS in `public/`. Polls `/api/arrivals` and renders the
    result.
-3. **No persistent database** — all data is live from WMATA.
 
 ## WMATA API
 
@@ -23,24 +22,20 @@ single endpoint; the frontend polls it and renders arrivals, alerts, and weather
 ## Current State
 
 The repo contains an early Express server (`server.js`) and a starter frontend
-(`public/index.html`, `public/app.js`, `public/styles.css`). Several backend pieces are
-still stubs or unimplemented:
+(`public/index.html`, `public/app.js`, `public/styles.css`). The backend core is
+implemented:
 
-- `fetchWMATA` is referenced but not defined; `fetchMetroData` exists instead.
-- `cache` is misspelled as `cachce` in one place.
-- `updateRailAlerts`, `updateBusAlerts`, and `updateWeather` are called but not defined.
-- `config.station.lines` is referenced for alert filtering but not defined in `config.js`.
-- Bus routes in `config.js` are placeholders (`TBD`).
-
-These are known issues that will be addressed by future features, not something to fix
-opportunistically.
+- Rail predictions are fetched and cached for the configured station.
+- Bus stops are discovered via WMATA `jStops` using the configured `bus.radius`, then
+  filtered to the desired routes; predictions are polled for each discovered stop.
+- Rail and bus alerts are fetched and filtered by configured lines/routes.
+- `public/app.js` is still empty and `npm test` is still a placeholder.
+- Weather is not implemented.
 
 ## Tech Stack
 
 - Node.js
 - Express
-- `node-fetch` v2
-- `dotenv`
 - Vanilla HTML/CSS/JS frontend
 
 ## Risks & Watch Items

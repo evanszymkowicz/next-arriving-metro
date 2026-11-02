@@ -11,6 +11,7 @@ if (!KEY) {
 }
 
 const cache = {};
+let busStops = {};
 
 async function fetchMetroData(path) {
 	const res = await fetch(`https://api.wmata.com${path}`,{
@@ -33,23 +34,64 @@ async function updateRail() {
 	}
 }
 
+async function discoverBusStops() {
+	try {
+		const radius = config.bus.radius || 500;
+		const data = await fetchMetroData(
+			`/Bus.svc/json/jStops?Lat=${config.location.lat}&Lon=${config.location.lon}&Radius=${radius}`
+		);
+		const desired = new Set(config.bus.routes);
+		const discovered = {};
+		for (const stop of data.Stops || []) {
+			for (const route of stop.Routes || []) {
+				if (!desired.has(route)) continue;
+				discovered[route] = discovered[route] || [];
+				if (!discovered[route].some(d => d.stopId === stop.StopID)) {
+					const dx = stop.Lat - config.location.lat;
+					const dy = stop.Lon - config.location.lon;
+					discovered[route].push({
+						label: stop.Name,
+						stopId: stop.StopID,
+						dist2: dx * dx + dy * dy
+					});
+				}
+			}
+		}
+
+		//	TODO: consider keeping more than the two closest stops per route as the app is improved.
+		for (const route of Object.keys(discovered)) {
+			discovered[route].sort((a, b) => a.dist2 - b.dist2);
+			discovered[route] = discovered[route].slice(0, 2);
+		}
+		busStops = discovered;
+		console.log('bus stops discovered:', Object.entries(discovered)
+			.map(([r, s]) => `${r}=${s.length}`).join(', '));
+	} catch (e) {
+		console.error('bus stop discovery:', e.message);
+	}
+}
+
 async function updateBus() {
 	const results = [];
+	let delay = 0;
 	for (const route of config.bus.routes) {
-		for (const dir of route.directions) {
+		const stops = busStops[route] || [];
+		for (const dir of stops) {
+			await new Promise(r => setTimeout(r, delay));
+			delay = 250;
 			try {
 				const data = await fetchMetroData(
 					`/NextBusService.svc/json/jPredictions?StopID=${dir.stopId}`
 				);
 				results.push({
-					route: route.route,
+					route,
 					direction: dir.label,
 					predictions: (data.Predictions || [])
-						.filter(p => p.RouteID === route.route)
+						.filter(p => p.RouteID === route)
 				});
 			} catch (e) {
 				results.push({
-					route: route.route,
+					route,
 					direction: dir.label,
 					error: e.message,
 					predictions: []
@@ -60,8 +102,7 @@ async function updateBus() {
 	cache.bus = { data: results,updated: Date.now() };
 }
 
-
-// ponytail: stubs — implement when alerts/weather are needed
+//	TODO: Weather is not implemented from a UI standpoint yet.
 async function updateRailAlerts() {
 	try {
 		const data = await fetchMetroData(`/Incidents.svc/json/incidents`);
@@ -90,9 +131,14 @@ cache.busAlerts = { data: [], updated: Date.now(), error: null };
 
 // Poll API endpoints on a schedule.
 updateRail(); setInterval(updateRail,20_000);
-updateBus(); setInterval(updateBus,30_000);
 updateRailAlerts(); setInterval(updateRailAlerts,60_000);
 updateBusAlerts(); setInterval(updateBusAlerts,60_000);
+
+(async () => {
+	await discoverBusStops();
+	updateBus(); setInterval(updateBus,30_000);
+	setInterval(discoverBusStops,60 * 60 * 1000);
+})();
 
 app.get('/api/arrivals',(req,res) => {
 	res.json({
@@ -104,7 +150,7 @@ app.get('/api/arrivals',(req,res) => {
 					(i.LinesAffected || '').includes(l))),
 			bus: (cache.busAlerts.data || [])
 				.filter(i => config.bus.routes.length === 0 ||
-					config.bus.routes.some(r => (i.RoutesAffected || []).includes(r.route)))
+					config.bus.routes.some(r => (i.RoutesAffected || []).includes(r)))
 		},
 		serverTime: Date.now()
 	});
