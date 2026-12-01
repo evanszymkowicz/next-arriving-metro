@@ -1,7 +1,8 @@
 {
   "dependencies": {
     "dotenv": "^17.4.2",
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "node-stream-zip": "^1.16.0"
   },
   "name": "next-arriving-metro",
   "description": "Application for next arriving WMATA train and bus.",
@@ -10,7 +11,7 @@
   "scripts": {
     "dev": "node --watch server.js",
     "start": "node server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test test/*.test.js"
   },
   "repository": {
     "type": "git",
@@ -22,6 +23,5 @@
   "bugs": {
     "url": "https://github.com/evanszymkowicz/next-arriving-metro/issues"
   },
-  "homepage": "https://github.com/evanszymkowicz/next-arriving-metro#readme",
-  "devDependencies": {}
+  "homepage": "https://github.com/evanszymkowicz/next-arriving-metro#readme"
 }

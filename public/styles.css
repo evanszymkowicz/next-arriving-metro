@@ -1,0 +1,342 @@
+/* Next Arriving Metro — dashboard styles */
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #f2f2f2;
+  --panel-border: #e0e0e0;
+  --text: #231f20;
+  --text-dim: #6d6e71;
+  --rule: #d9d9d9;
+  --on-time: #00b140;
+  --delayed: #ed8b00;
+  --arriving: #c8102e;
+  --error: #7f1d1d;
+  --font-main: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-display: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+[data-mode="dark"] {
+  --bg: #231f20;
+  --panel-bg: #2e2a2b;
+  --panel-border: #4a4546;
+  --text: #ffffff;
+  --text-dim: #a7a5a6;
+  --rule: #4a4546;
+  --on-time: #00b140;
+  --delayed: #ed8b00;
+  --arriving: #ff4d4d;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-main);
+}
+
+.app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.header-right {
+  flex-shrink: 0;
+}
+
+.metro-logo {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+}
+
+/* Reversed Metro logo for dark backgrounds, per WMATA logo guidelines */
+[data-mode="dark"] .metro-logo rect { fill: #ffffff; }
+[data-mode="dark"] .metro-logo g { fill: #231f20; }
+
+#station-name {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#clock {
+  font-family: var(--font-mono);
+  font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+}
+
+.panel {
+  padding: 24px 28px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel + .panel {
+  border-left: 1px solid var(--rule);
+}
+
+.panel-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+  margin-bottom: 18px;
+}
+
+.arrival-list {
+  list-style: none;
+  overflow-y: auto;
+}
+
+.arrival-row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px;
+  background: var(--panel-bg);
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+.line-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #fff;
+  flex-shrink: 0;
+  /* Fallback for lines WMATA returns outside the six known ones (e.g. "No"). */
+  background: var(--text-dim);
+}
+
+.line-badge.line--RD { background: #bf0d3e; }
+.line-badge.line--OR { background: #ed8b00; }
+.line-badge.line--SV { background: #919d9d; color: #1a1a1a; }
+.line-badge.line--BL { background: #009cde; }
+.line-badge.line--YL { background: #ffd100; color: #1a1a1a; }
+.line-badge.line--GR { background: #00b140; }
+.line-badge.line--bus {
+  width: auto;
+  min-width: 52px;
+  height: 32px;
+  border-radius: 16px;
+  padding: 0 12px;
+  background: #002f6c;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.dest-info {
+  min-width: 0;
+}
+
+.dest-name {
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dest-via {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  font-style: italic;
+  margin-top: 2px;
+}
+
+.arr-time {
+  text-align: right;
+  min-width: 64px;
+}
+
+.arr-min {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.arr-min.arriving {
+  color: var(--arriving);
+}
+
+.arr-unit {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 3px;
+}
+
+.empty-state {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  padding: 12px 0;
+}
+
+.alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 32px;
+  border-top: 1px solid var(--rule);
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--on-time);
+}
+
+.status-dot.alert {
+  background: var(--delayed);
+}
+
+.status-text {
+  color: var(--text-dim);
+}
+
+.status-text strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.alert-strip {
+  flex: 1;
+  padding: 12px 14px;
+  background: rgba(237, 139, 0, 0.12);
+  border-left: 3px solid var(--delayed);
+  font-size: 0.85rem;
+  color: var(--delayed);
+  line-height: 1.4;
+}
+
+.theme-toggle {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-bg);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, transform 0.2s;
+  z-index: 10;
+}
+
+.theme-toggle:hover {
+  background: var(--rule);
+  transform: scale(1.08);
+}
+
+.theme-icon-moon {
+  display: none;
+}
+
+[data-mode="dark"] .theme-icon-sun {
+  display: none;
+}
+
+[data-mode="dark"] .theme-icon-moon {
+  display: block;
+}
+
+.error-toast {
+  position: fixed;
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--error);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  z-index: 100;
+}
+
+/* Responsive: stack panels on narrow screens */
+@media (max-width: 640px) {
+  .panels {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .panel + .panel {
+    border-left: none;
+    border-top: 1px solid var(--rule);
+  }
+
+  .header {
+    padding: 16px;
+  }
+
+  #station-name {
+    font-size: 1.4rem;
+  }
+
+  #clock {
+    font-size: 1.2rem;
+  }
+}

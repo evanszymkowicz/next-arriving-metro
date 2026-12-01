@@ -8,26 +8,28 @@
 <style>
   *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
   :root {
-    --bg: #F5F0E8;
+    --bg: #F2EDE4;
     --panel-bg: #FFFFFF;
-    --panel-border: #D8D3CC;
-    --text: #1A1A1A;
-    --text-dim: #6B6560;
-    --amber: #3A2C26;
-    --amber-dim: #8C836E;
+    --panel-border: #D8CFC0;
+    --text: #3D3226;
+    --text-dim: #7A6F63;
+    --gold: #C9A227;
+    --gold-dim: #A68A4F;
     --green: #5E9E54;
+    --arriving: #C44B3F;
     --font-main: 'Archivo', sans-serif;
     --font-mono: 'DM Mono', monospace;
   }
   [data-mode="dark"] {
-    --bg: #0F0E0C;
-    --panel-bg: #1A1815;
-    --panel-border: #2E2B24;
+    --bg: #231F20;
+    --panel-bg: #3D3226;
+    --panel-border: #4A3D2E;
     --text: #E8DFC8;
-    --text-dim: #8C836E;
-    --amber: #D4A03C;
-    --amber-dim: #9E7A2E;
-    --green: #5E9E54;
+    --text-dim: #A89B8C;
+    --gold: #D4A03C;
+    --gold-dim: #B88932;
+    --green: #7BC16F;
+    --arriving: #EF6B5B;
   }
   html, body {
     height: 100vh;
@@ -73,7 +75,7 @@
     stroke: var(--text);
     stroke-linecap: round;
   }
-  .clock-hand.second { stroke: #C44B3F; stroke-width: 1; }
+  .clock-hand.second { stroke: var(--arriving); stroke-width: 1; }
   .station-name {
     font-size: 2.4rem;
     font-weight: 800;
@@ -117,7 +119,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--text-dim);
+    color: var(--gold-dim);
     margin-bottom: 12px;
     display: flex;
     align-items: center;
@@ -188,11 +190,11 @@
     font-family: var(--font-mono);
     font-size: 1.8rem;
     font-weight: 500;
-    color: var(--amber);
+    color: var(--gold);
     line-height: 1;
   }
   .arr-min.arriving {
-    color: #C44B3F;
+    color: var(--arriving);
     font-weight: 700;
   }
   .arr-unit {
@@ -237,11 +239,11 @@
   .alert-strip {
     flex: 1;
     padding: 12px 14px;
-    background: rgba(212,160,60,0.08);
-    border-left: 3px solid var(--amber);
+    background: rgba(201, 162, 39, 0.08);
+    border-left: 3px solid var(--gold);
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    color: var(--amber);
+    color: var(--gold);
     line-height: 1.4;
   }
   .alert-label {
@@ -259,7 +261,7 @@
     border-radius: 50%;
     border: 1px solid var(--panel-border);
     background: var(--panel-bg);
-    color: var(--amber);
+    color: var(--gold);
     cursor: pointer;
     display: flex;
     align-items: center;
