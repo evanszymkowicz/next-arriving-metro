@@ -1,7 +1,11 @@
 require('dotenv').config();
 
 const express = require('express');
+const StreamZip = require('node-stream-zip');
+const fs = require('fs');
+const path = require('path');
 const config = require('./config');
+const { parseRouteColors } = require('./lib/route-colors');
 
 const app = express();
 const KEY = process.env.WMATA_KEY;
@@ -12,6 +16,7 @@ if (!KEY) {
 
 const cache = {};
 let busStops = {};
+const routeColors = {};
 
 async function fetchMetroData(path) {
 	const res = await fetch(`https://api.wmata.com${path}`,{
@@ -83,11 +88,17 @@ async function updateBus() {
 				const data = await fetchMetroData(
 					`/NextBusService.svc/json/jPredictions?StopID=${dir.stopId}`
 				);
+				const colors = routeColors[route];
 				results.push({
 					route,
 					direction: dir.label,
 					predictions: (data.Predictions || [])
 						.filter(p => p.RouteID === route)
+						.map(p => ({
+							...p,
+							RouteColor: colors?.color,
+							RouteTextColor: colors?.text
+						}))
 				});
 			} catch (e) {
 				results.push({
@@ -123,6 +134,32 @@ async function updateBusAlerts() {
 	}
 }
 
+async function updateRouteColors() {
+	const tmpDir = '/tmp/opencode';
+	const zipPath = path.join(tmpDir, 'wmata-bus-gtfs.zip');
+	let zip;
+	try {
+		fs.mkdirSync(tmpDir, { recursive: true });
+		const res = await fetch('https://api.wmata.com/gtfs/bus-gtfs-static.zip', {
+			headers: { 'api_key': KEY }
+		});
+		if (!res.ok) throw new Error(`GTFS ${res.status}`);
+		fs.writeFileSync(zipPath, Buffer.from(await res.arrayBuffer()));
+
+		zip = new StreamZip.async({ file: zipPath });
+		const routesTxt = await zip.entryData('routes.txt');
+		const colors = parseRouteColors(routesTxt);
+		for (const key of Object.keys(routeColors)) delete routeColors[key];
+		Object.assign(routeColors, colors);
+		console.log('route colors loaded:', Object.keys(routeColors).length);
+	} catch (e) {
+		console.error('route colors:', e.message);
+	} finally {
+		if (zip) await zip.close().catch(() => {});
+		try { fs.unlinkSync(zipPath); } catch {}
+	}
+}
+
 // Initialize cache structure
 cache.rail = { data: [], updated: Date.now(), error: null };
 cache.bus = { data: [], updated: Date.now(), error: null };
@@ -135,9 +172,10 @@ updateRailAlerts(); setInterval(updateRailAlerts,60_000);
 updateBusAlerts(); setInterval(updateBusAlerts,60_000);
 
 (async () => {
-	await discoverBusStops();
+	await Promise.all([updateRouteColors(), discoverBusStops()]);
 	updateBus(); setInterval(updateBus,30_000);
 	setInterval(discoverBusStops,60 * 60 * 1000);
+	setInterval(updateRouteColors,24 * 60 * 60 * 1000);
 })();
 
 app.get('/api/arrivals',(req,res) => {

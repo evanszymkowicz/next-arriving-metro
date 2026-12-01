@@ -4,35 +4,34 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PIDS — Next Arriving Metro</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
   :root {
-    --bg: #F5F1E8;
-    --panel-bg: #EDE8DF;
-    --panel-border: #D5D0C7;
-    --text: #1A1A1A;
-    --text-dim: #6B6560;
-    --rule: #C4BFB7;
-    --on-time: #16A34A;
-    --on-time-soft: rgba(22,163,74,0.12);
-    --delayed: #D97706;
-    --arriving: #C44B3F;
-    --font-main: 'Inter', sans-serif;
-    --font-display: 'Noto Serif', Georgia, serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    --bg: #FFFFFF;
+    --panel-bg: #F2F2F2;
+    --panel-border: #E0E0E0;
+    --text: #231F20;
+    --text-dim: #6D6E71;
+    --rule: #D9D9D9;
+    --on-time: #00B140;
+    --on-time-soft: rgba(0,177,64,0.12);
+    --delayed: #ED8B00;
+    --arriving: #C8102E;
+    --font-main: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --font-display: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --font-mono: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   }
   [data-mode="dark"] {
-    --bg: #0F0E0C;
-    --panel-bg: #1E1C17;
-    --panel-border: #2E2B24;
-    --text: #E8DFC8;
-    --text-dim: #8C836E;
-    --rule: #2E2B24;
-    --on-time: #4ADE80;
-    --on-time-soft: rgba(74,222,128,0.12);
-    --delayed: #F59E0B;
-    --arriving: #EF4444;
+    --bg: #231F20;
+    --panel-bg: #2E2A2B;
+    --panel-border: #4A4546;
+    --text: #FFFFFF;
+    --text-dim: #A7A5A6;
+    --rule: #4A4546;
+    --on-time: #00B140;
+    --on-time-soft: rgba(0,177,64,0.15);
+    --delayed: #ED8B00;
+    --arriving: #FF4D4D;
   }
   html, body {
     height: 100vh;
@@ -62,10 +61,12 @@
     gap: 16px;
   }
   .wmata-logo {
-    width: 40px;
+    width: 46px;
     height: 46px;
-    color: var(--text);
   }
+  /* Reversed Metro logo for dark backgrounds, per WMATA logo guidelines */
+  [data-mode="dark"] .wmata-logo rect { fill: #FFFFFF; }
+  [data-mode="dark"] .wmata-logo g { fill: #231F20; }
   .station-name {
     font-family: var(--font-display);
     font-size: 1.8rem;
@@ -102,21 +103,6 @@
     font-size: 0.45rem;
     margin-right: 2px;
   }
-  .direction-group { margin-bottom: 6px; }
-  .direction-group + .direction-group {
-    border-top: 1px dashed var(--rule);
-    padding-top: 16px;
-    margin-top: 16px;
-  }
-  .direction-label {
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--text-dim);
-    margin-bottom: 12px;
-  }
   .arrival-row {
     display: grid;
     grid-template-columns: 42px 1fr auto;
@@ -139,12 +125,12 @@
     font-size: 1rem;
     color: #fff;
   }
-  .line-badge.red { background: #BF0D3B; }
+  .line-badge.red { background: #BF0D3E; }
   .line-badge.orange { background: #ED8B00; }
-  .line-badge.silver { background: #939597; color: #1a1a1a; }
-  .line-badge.blue { background: #005EAA; }
+  .line-badge.silver { background: #919D9D; color: #1a1a1a; }
+  .line-badge.blue { background: #009CDE; }
   .line-badge.yellow { background: #FFD100; color: #1a1a1a; }
-  .line-badge.green { background: #008A52; }
+  .line-badge.green { background: #00B140; }
   .line-badge.bus {
     width: auto;
     min-width: 52px;
@@ -153,10 +139,8 @@
     padding: 0 12px;
     font-size: 0.85rem;
     font-weight: 600;
+    background: #002F6C;
   }
-  .line-badge.bus.route-30 { background: #008A52; }
-  .line-badge.bus.route-x { background: #FFD100; color: #1a1a1a; }
-  .line-badge.bus.route-d { background: #005EAA; }
   .dest-info { min-width: 0; }
   .dest-name {
     font-size: 1.15rem;
@@ -257,10 +241,16 @@
 <div class="layout">
   <header class="header">
     <div class="header-left">
-      <svg class="wmata-logo" viewBox="0 0 40 46" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="20" cy="16" r="14" fill="currentColor"/>
-        <text x="20" y="22" text-anchor="middle" font-family="Georgia, serif" font-size="18" font-weight="700" fill="var(--bg)">M</text>
-        <text x="20" y="38" text-anchor="middle" font-family="var(--font-main)" font-size="6" font-weight="500" fill="currentColor" letter-spacing="0.05em">metro</text>
+      <svg class="wmata-logo" viewBox="-54.4 0 498.8 498.8" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Metro logo">
+        <rect x="-54.4" y="0" width="498.8" height="498.8" rx="19" fill="#231F20"/>
+        <g fill="#FFFFFF">
+          <path d="M32.4,453h17v-36c0-12.1,8.2-14.3,11.5-14.3c10.8,0,10.3,8.3,10.3,15.5V453h17v-34.6c0-7.8,1.8-15.7,11.4-15.7c9.7,0,10.4,6.8,10.4,15.1V453h17v-41.5c0-16.1-9.5-22.2-22.7-22.2c-8.6,0-15.1,4.9-18.7,10.3c-3.4-7.4-10.3-10.3-18.1-10.3c-8,0-14.5,3.7-19,10.1h-0.2V391H32.4V453z"/>
+          <path d="M199.3,426.1c1.2-19.1-9-36.8-30.1-36.8c-18.8,0-31.7,14.2-31.7,32.8c0,19.2,12.1,32.6,31.7,32.6c14,0,24.2-6.2,29-20.9h-15c-1.1,3.8-6.6,8-13.4,8c-9.5,0-14.8-4.9-15.2-15.7H199.3z M154.6,415.3c0.2-4.8,3.4-13.2,14.2-13.2c8.3,0,12,4.6,13.6,13.2H154.6z"/>
+          <path d="M231,372.4h-17V391h-10.3v11.4h10.3V439c0,12.4,9.1,14.8,19.6,14.8c3.4,0,7.1-0.1,10-0.6v-13.3c-1.8,0.4-3.5,0.5-5.3,0.5c-5.8,0-7.2-1.4-7.2-7.2v-30.7h12.5V391H231V372.4z"/>
+          <path d="M251.5,453h17v-28c0-10.9,4.3-19.9,16.8-19.9c2,0,4.6,0.2,6.1,0.6v-15.8c-1.1-0.4-2.5-0.6-3.7-0.6c-8.3,0-16.7,5.4-19.8,13.2h-0.2V391h-16.2V453z"/>
+          <path d="M294.1,422c0,19.7,12.6,32.6,32,32.6c19.6,0,32.2-13,32.2-32.6c0-19.8-12.6-32.8-32.2-32.8C306.7,389.3,294.1,402.2,294.1,422z M311.1,422c0-10,3.5-19.9,15-19.9c11.6,0,15.1,10,15.1,19.9c0,9.8-3.5,19.8-15.1,19.8C314.6,441.8,311.1,431.9,311.1,422z"/>
+          <polygon points="32.4,356.5 96.5,356.5 96.5,144.5 97.4,144.5 164.4,356.5 225.6,356.5 292.6,142.4 293.5,142.4 293.5,356.5 357.6,356.5 357.6,30.2 261.2,30.2 197.3,249.1 196.5,249.1 128.8,30.2 32.4,30.2"/>
+        </g>
       </svg>
       <div class="station-name">Metro Center</div>
     </div>
@@ -268,72 +258,66 @@
   </header>
   <section class="panel">
     <div class="panel-title">Trains</div>
-    <div class="direction-group">
-      <div class="direction-label">Toward Shady Grove · Vienna · Ashburn</div>
-      <div class="arrival-row">
-        <div class="line-badge red">R</div>
-        <div class="dest-info">
-          <div class="dest-name">Shady Grove</div>
-          <div class="dest-via">via Farragut North</div>
-        </div>
-        <div class="arr-time">
-          <div class="arr-min arriving">ARR</div>
-          <div class="arr-unit">Arriving</div>
-        </div>
+    <div class="arrival-row">
+      <div class="line-badge red">R</div>
+      <div class="dest-info">
+        <div class="dest-name">Shady Grove</div>
+        <div class="dest-via">via Farragut North</div>
       </div>
-      <div class="arrival-row">
-        <div class="line-badge silver">S</div>
-        <div class="dest-info">
-          <div class="dest-name">Ashburn</div>
-          <div class="dest-via">via Rosslyn</div>
-        </div>
-        <div class="arr-time">
-          <div class="arr-min">2</div>
-          <div class="arr-unit">min</div>
-        </div>
-      </div>
-      <div class="arrival-row">
-        <div class="line-badge blue">B</div>
-        <div class="dest-info">
-          <div class="dest-name">Downtown Largo</div>
-          <div class="dest-via">via Gallery Place</div>
-        </div>
-        <div class="arr-time">
-          <div class="arr-min">5</div>
-          <div class="arr-unit">min</div>
-        </div>
+      <div class="arr-time">
+        <div class="arr-min arriving">ARR</div>
+        <div class="arr-unit">Arriving</div>
       </div>
     </div>
-    <div class="direction-group">
-      <div class="direction-label">Toward Glenmont · New Carrollton · Franconia-Springfield</div>
-      <div class="arrival-row">
-        <div class="line-badge red">R</div>
-        <div class="dest-info">
-          <div class="dest-name">Glenmont</div>
-          <div class="dest-via">via Union Station</div>
-        </div>
-        <div class="arr-time">
-          <div class="arr-min">3</div>
-          <div class="arr-unit">min</div>
-        </div>
+    <div class="arrival-row">
+      <div class="line-badge silver">S</div>
+      <div class="dest-info">
+        <div class="dest-name">Ashburn</div>
+        <div class="dest-via">via Rosslyn</div>
       </div>
-      <div class="arrival-row">
-        <div class="line-badge orange">O</div>
-        <div class="dest-info">
-          <div class="dest-name">New Carrollton</div>
-          <div class="dest-via">via Stadium-Armory</div>
-        </div>
-        <div class="arr-time">
-          <div class="arr-min">8</div>
-          <div class="arr-unit">min</div>
-        </div>
+      <div class="arr-time">
+        <div class="arr-min">2</div>
+        <div class="arr-unit">min</div>
+      </div>
+    </div>
+    <div class="arrival-row">
+      <div class="line-badge red">R</div>
+      <div class="dest-info">
+        <div class="dest-name">Glenmont</div>
+        <div class="dest-via">via Union Station</div>
+      </div>
+      <div class="arr-time">
+        <div class="arr-min">3</div>
+        <div class="arr-unit">min</div>
+      </div>
+    </div>
+    <div class="arrival-row">
+      <div class="line-badge blue">B</div>
+      <div class="dest-info">
+        <div class="dest-name">Downtown Largo</div>
+        <div class="dest-via">via Gallery Place</div>
+      </div>
+      <div class="arr-time">
+        <div class="arr-min">5</div>
+        <div class="arr-unit">min</div>
+      </div>
+    </div>
+    <div class="arrival-row">
+      <div class="line-badge orange">O</div>
+      <div class="dest-info">
+        <div class="dest-name">New Carrollton</div>
+        <div class="dest-via">via Stadium-Armory</div>
+      </div>
+      <div class="arr-time">
+        <div class="arr-min">8</div>
+        <div class="arr-unit">min</div>
       </div>
     </div>
   </section>
   <section class="panel">
     <div class="panel-title">Buses</div>
     <div class="arrival-row">
-      <div class="line-badge bus route-30">30S</div>
+      <div class="line-badge bus">30S</div>
       <div class="dest-info">
         <div class="dest-name">Pentagon</div>
         <div class="dest-via">14th St Bridge</div>
@@ -344,7 +328,7 @@
       </div>
     </div>
     <div class="arrival-row">
-      <div class="line-badge bus route-x">X2</div>
+      <div class="line-badge bus">X2</div>
       <div class="dest-info">
         <div class="dest-name">Starburst</div>
         <div class="dest-via">Massachusetts Ave</div>
@@ -355,7 +339,7 @@
       </div>
     </div>
     <div class="arrival-row">
-      <div class="line-badge bus route-d">D6</div>
+      <div class="line-badge bus">D6</div>
       <div class="dest-info">
         <div class="dest-name">Union Station</div>
         <div class="dest-via">Constitution Ave</div>

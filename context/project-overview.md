@@ -29,7 +29,9 @@ implemented:
 - Bus stops are discovered via WMATA `jStops` using the configured `bus.radius`, then
   filtered to the desired routes; predictions are polled for each discovered stop.
 - Rail and bus alerts are fetched and filtered by configured lines/routes.
-- `public/app.js` is still empty and `npm test` is still a placeholder.
+- Bus route colors are loaded from WMATA GTFS `routes.txt` and attached to predictions.
+- `public/app.js` polls `/api/arrivals` and renders the dashboard with theme support.
+- `npm test` runs Node's built-in test runner against `test/*.test.js`.
 - Weather is not implemented.
 
 ## Tech Stack

@@ -99,21 +99,6 @@
     letter-spacing: 0.04em;
     margin-bottom: 20px;
   }
-  .direction-group { margin-bottom: 6px; }
-  .direction-group + .direction-group {
-    border-top: 1px dashed var(--rule);
-    padding-top: 20px;
-    margin-top: 20px;
-  }
-  .direction-label {
-    font-family: var(--font-main);
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-dim);
-    margin-bottom: 14px;
-  }
   .arrival-row {
     display: grid;
     grid-template-columns: 48px 1fr auto;
@@ -254,65 +239,59 @@
   </header>
   <section class="panel">
     <div class="panel-title">Trains</div>
-    <div class="direction-group">
-      <div class="direction-label">Toward Shady Grove · Vienna · Ashburn</div>
-      <div class="arrival-row">
-        <div class="line-badge red">R</div>
-        <div class="dest-info">
-          <div class="dest-name">Shady Grove</div>
-          <div class="dest-via">Via Farragut North</div>
-        </div>
-        <div class="arr-time">
-          <div class="arr-min arriving">ARR</div>
-          <div class="arr-unit">Now</div>
-        </div>
+    <div class="arrival-row">
+      <div class="line-badge red">R</div>
+      <div class="dest-info">
+        <div class="dest-name">Shady Grove</div>
+        <div class="dest-via">Via Farragut North</div>
       </div>
-      <div class="arrival-row">
-        <div class="line-badge silver">S</div>
-        <div class="dest-info">
-          <div class="dest-name">Ashburn</div>
-          <div class="dest-via">Via Rosslyn</div>
-        </div>
-        <div class="arr-time">
-          <div class="arr-min">2</div>
-          <div class="arr-unit">min</div>
-        </div>
-      </div>
-      <div class="arrival-row">
-        <div class="line-badge blue">B</div>
-        <div class="dest-info">
-          <div class="dest-name">Downtown Largo</div>
-          <div class="dest-via">Via Gallery Place</div>
-        </div>
-        <div class="arr-time">
-          <div class="arr-min">5</div>
-          <div class="arr-unit">min</div>
-        </div>
+      <div class="arr-time">
+        <div class="arr-min arriving">ARR</div>
+        <div class="arr-unit">Now</div>
       </div>
     </div>
-    <div class="direction-group">
-      <div class="direction-label">Toward Glenmont · New Carrollton · Franconia-Springfield</div>
-      <div class="arrival-row">
-        <div class="line-badge red">R</div>
-        <div class="dest-info">
-          <div class="dest-name">Glenmont</div>
-          <div class="dest-via">Via Union Station</div>
-        </div>
-        <div class="arr-time">
-          <div class="arr-min">3</div>
-          <div class="arr-unit">min</div>
-        </div>
+    <div class="arrival-row">
+      <div class="line-badge silver">S</div>
+      <div class="dest-info">
+        <div class="dest-name">Ashburn</div>
+        <div class="dest-via">Via Rosslyn</div>
       </div>
-      <div class="arrival-row">
-        <div class="line-badge orange">O</div>
-        <div class="dest-info">
-          <div class="dest-name">New Carrollton</div>
-          <div class="dest-via">Via Stadium-Armory</div>
-        </div>
-        <div class="arr-time">
-          <div class="arr-min">8</div>
-          <div class="arr-unit">min</div>
-        </div>
+      <div class="arr-time">
+        <div class="arr-min">2</div>
+        <div class="arr-unit">min</div>
+      </div>
+    </div>
+    <div class="arrival-row">
+      <div class="line-badge red">R</div>
+      <div class="dest-info">
+        <div class="dest-name">Glenmont</div>
+        <div class="dest-via">Via Union Station</div>
+      </div>
+      <div class="arr-time">
+        <div class="arr-min">3</div>
+        <div class="arr-unit">min</div>
+      </div>
+    </div>
+    <div class="arrival-row">
+      <div class="line-badge blue">B</div>
+      <div class="dest-info">
+        <div class="dest-name">Downtown Largo</div>
+        <div class="dest-via">Via Gallery Place</div>
+      </div>
+      <div class="arr-time">
+        <div class="arr-min">5</div>
+        <div class="arr-unit">min</div>
+      </div>
+    </div>
+    <div class="arrival-row">
+      <div class="line-badge orange">O</div>
+      <div class="dest-info">
+        <div class="dest-name">New Carrollton</div>
+        <div class="dest-via">Via Stadium-Armory</div>
+      </div>
+      <div class="arr-time">
+        <div class="arr-min">8</div>
+        <div class="arr-unit">min</div>
       </div>
     </div>
   </section>
