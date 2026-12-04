@@ -26,18 +26,41 @@ single endpoint; the frontend polls it and renders arrivals, alerts, and weather
 
 ## Current State
 
-The repo contains an early Express server (`server.js`) and a starter frontend
-(`public/index.html`, `public/app.js`, `public/styles.css`). The backend core is
-implemented:
+Phase 1 (core dashboard) is complete and hardened through a full code audit. The repo contains an Express server (`server.js`) and a starter frontend (`public/index.html`, `public/app.js`, `public/styles.css`). The backend core is implemented:
 
-- Rail predictions are fetched and cached for the configured station.
-- Bus stops are discovered via Metro `jStops` using the configured `bus.radius`, then
-  filtered to the desired routes; predictions are polled for each discovered stop.
-- Rail and bus alerts are fetched and filtered by configured lines/routes.
-- Bus route colors are loaded from Metro GTFS `routes.txt` and attached to predictions.
-- `public/app.js` polls `/api/arrivals` and renders the dashboard with theme support.
-- `npm test` runs Node's built-in test runner against `test/*.test.js`.
+- Rail predictions are fetched and cached for the configured station (polls every 20s).
+- Bus stops are discovered via Metro `jStops` using the configured `bus.radius`, then filtered to the desired routes; predictions are polled for each discovered stop (polls every 30s).
+- Rail and bus alerts are fetched and filtered by configured lines/routes (polls every 60s).
+- Bus route colors are loaded from Metro GTFS `routes.txt` and attached to predictions (refreshes daily).
+- Route colors use process-specific temp directory (`os.tmpdir()`) and atomic swap to avoid race conditions.
+- Error recovery: tracks consecutive failures per endpoint, logs warnings after 3 failures, logs recovery when endpoint succeeds again.
+- `public/app.js` polls `/api/arrivals` and renders the dashboard with theme support (light/dark).
+- `npm test` runs 18 tests (Node's built-in test runner) covering frontend normalization/sorting and backend route-colors parsing.
 - Weather is not implemented.
+- User authentication and per-user configuration are not implemented (planned for Phase 2).
+
+### Audit Fixes Applied
+
+Security & Correctness:
+- Hardcoded temp path replaced with `os.tmpdir()` + process-specific subdirectory
+- Race condition in `routeColors` fixed (atomic swap instead of delete+assign)
+- Null `Minutes` from WMATA no longer becomes 0 (shows "No data" instead of "ARR")
+- `innerHTML` replaced with `textContent` in alert display to prevent XSS
+- Error recovery added with failure tracking and warnings after 3 consecutive failures
+
+Performance:
+- Blocking `fs.writeFileSync` replaced with async `fs.promises.writeFile`
+- Sequential bus API delays reduced from 250ms to 100ms
+
+Code Quality:
+- `updateRailAlerts` and `updateBusAlerts` consolidated into single `updateAlerts(type)` helper
+- `buildRailRows` and `buildBusRows` share common `buildArrivalRow` helper
+- Dead code removed from `config.js` (`name`, `directions` fields unused)
+- Theme toggle SVGs consolidated from two `<svg>` elements to one with CSS visibility
+
+Testing:
+- Added `test/server.test.js` with 6 tests for `parseRouteColors` edge cases
+- All 18 tests passing
 
 ## Tech Stack
 
