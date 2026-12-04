@@ -2,18 +2,23 @@
 
 ## Project Overview
 
-A small app that shows the next arriving WMATA rail and bus predictions for a configured
-station/stop. The backend fetches live data from the WMATA developer API and exposes a
+A small app that shows the next arriving Metro rail and bus predictions for a configured
+station/stop. The backend fetches live data from the Metro developer API and exposes a
 single endpoint; the frontend polls it and renders arrivals, alerts, and weather.
 
 ## Architecture
 
-1. **Backend**: Node.js + Express. Reads `.env` for the WMATA API key. Polls WMATA
-   endpoints on a schedule and caches the latest response in memory.
-2. **Frontend**: Static HTML/CSS/JS in `public/`. Polls `/api/arrivals` and renders the
-   result.
+1. **Backend**: Node.js + Express. Reads `.env` for the Metro API key. Polls Metro endpoints on a schedule and caches the latest response in memory. SQLite database stores user accounts, station configurations, and alert preferences.
+2. **Frontend**: Static HTML/CSS/JS in `public/`. Requires authentication. Polls `/api/arrivals` (with auth token) and renders arrivals, alerts, and weather for the user's configured station/stop.
 
-## WMATA API
+## User System
+
+- **Accounts**: Users register with username/password. Passwords hashed with bcrypt.
+- **Station config**: Each user configures their station code, lines, and optional bus stops (radius, routes, location).
+- **Alert preferences**: Each user sets minimum alert severity (minor, moderate, severe).
+- **Authentication**: JWT tokens or session cookies protect `/api/arrivals` and config endpoints.
+
+## Metro API
 
 - Rail predictions: `https://api.wmata.com/StationPrediction.svc/json/GetPrediction/{codes}`
 - Bus predictions: `https://api.wmata.com/NextBusService.svc/json/jPredictions?StopID={stopId}`
@@ -26,10 +31,10 @@ The repo contains an early Express server (`server.js`) and a starter frontend
 implemented:
 
 - Rail predictions are fetched and cached for the configured station.
-- Bus stops are discovered via WMATA `jStops` using the configured `bus.radius`, then
+- Bus stops are discovered via Metro `jStops` using the configured `bus.radius`, then
   filtered to the desired routes; predictions are polled for each discovered stop.
 - Rail and bus alerts are fetched and filtered by configured lines/routes.
-- Bus route colors are loaded from WMATA GTFS `routes.txt` and attached to predictions.
+- Bus route colors are loaded from Metro GTFS `routes.txt` and attached to predictions.
 - `public/app.js` polls `/api/arrivals` and renders the dashboard with theme support.
 - `npm test` runs Node's built-in test runner against `test/*.test.js`.
 - Weather is not implemented.
@@ -38,10 +43,33 @@ implemented:
 
 - Node.js
 - Express
+- SQLite via `better-sqlite3` (synchronous API, prebuilt binaries, stable)
+- Authentication: JWT tokens or session cookies, bcrypt for password hashing
 - Vanilla HTML/CSS/JS frontend
+
+## Backend Proxy Route — `/api/arrivals`
+
+Single endpoint, requires authentication. Security contract:
+
+- **WMATA key stays server-side.** Read from `process.env.WMATA_KEY`. Never returned in a response, never logged.
+- **Frontend never calls WMATA directly.** It polls `/api/arrivals` (with auth token) and receives only prediction data.
+- **Cache lives in memory only.** No persistence for Metro data. Stale data is fine — predictions refresh on the next poll cycle.
+- **User config loaded from database.** Endpoint reads user's station config (station code, lines, bus settings) from SQLite and fetches data for that configuration.
+- **Response shape is the app's contract, not WMATA's.** The route filters and transforms WMATA responses into exactly what the frontend needs. If WMATA changes its format, only this route breaks.
+- **Alerts filtered by user preferences.** Severity classifier runs server-side, then alerts are filtered by user's `min_severity` preference before being returned.
+
+## Alert System
+
+- **Server-side severity classifier.** WMATA incidents are classified by keyword matching (suspended/emergency/closed → severe, delay/single-tracking → moderate, maintenance/advisory → minor). No persistence — classification happens in memory on each poll.
+- **Alert data flows through `/api/arrivals`.** The response includes alert counts by severity and the list of new (unseen) alerts, filtered by user's minimum severity preference. No separate alert endpoints.
+- **Frontend shows auto-dismissing toasts.** When new alerts arrive, a toast appears for ~10 seconds with severity badge and description, then disappears. No user interaction required.
+- **No alert acknowledgment or dashboard page.** Alerts are informational only. The user sees them and they go away. No persistent alert state per user.
 
 ## Risks & Watch Items
 
-- WMATA API rate limits and key hygiene.
+- Metro API rate limits — polling cadence should stay conservative.
 - The API key must stay in `.env` and never be committed.
-- No tests or linting are set up yet.
+- Weather is not implemented.
+- Database (SQLite) needs migration strategy and backup plan. Data loss = users lose config.
+- Auth security: passwords must be hashed (bcrypt), tokens/sessions must be secure. No plaintext passwords.
+- Per-user config: what happens if user has no config yet? Need graceful fallback or forced setup flow.

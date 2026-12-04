@@ -12,13 +12,12 @@
 
 - Make minimal changes to accomplish the task.
 - Don't refactor unrelated code unless asked.
-- Preserve the project state described in `@context/project-overview.md`: don't pull work
-  forward from a later phase without asking. The feature in flight is described in
+- Preserve the project state described in `@context/project-overview.md`: don't pull work forward from a later phase without asking. The feature in progress is described in
   `@context/current-feature.md`.
 
 ## Credentials
 
-- **The WMATA API key lives only in `.env` (`WMATA_KEY=...`).** Never print, log, or commit
+- **The Metro API key lives only in `.env` (`WMATA_KEY=...`).** Never print, log, or commit
   it. Never hardcode it in source files.
 - `.env` is gitignored by design.
 

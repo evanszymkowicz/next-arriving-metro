@@ -17,7 +17,7 @@ as tooling lands.
 
 - Keep route handlers small; delegate to named functions or modules as the app grows.
 - Middleware ordering matters: error handlers last.
-- Configuration (WMATA API key, port, station codes) comes from environment variables via
+- Configuration (Metro API key, port, station codes) comes from environment variables via
   `dotenv`, not hardcoded source edits.
 - Use `node-fetch` v2 consistently until a migration is deliberate.
 

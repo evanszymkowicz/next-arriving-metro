@@ -108,10 +108,14 @@ function normalizeBus(bus) {
       continue;
     }
     for (const p of group?.predictions ?? []) {
+      const minutesRaw = p?.Minutes;
+      const minutes = (minutesRaw === null || minutesRaw === undefined || minutesRaw === '')
+        ? Infinity
+        : (Number.isFinite(Number(minutesRaw)) ? Number(minutesRaw) : Infinity);
       predictions.push({
         route,
         direction,
-        minutes: Number.isFinite(Number(p?.Minutes)) ? Number(p?.Minutes) : Infinity,
+        minutes,
         destination: p?.DirectionText ?? direction,
         routeColor: p?.RouteColor,
         routeTextColor: p?.RouteTextColor
@@ -140,23 +144,29 @@ function el(tag, className, text) {
   return node;
 }
 
+function buildArrivalRow(badge, destName, destVia, minutesInfo) {
+  const li = el('li', 'arrival-row');
+  li.appendChild(badge);
+  const destInfo = el('div', 'dest-info');
+  destInfo.appendChild(el('div', 'dest-name', destName));
+  destInfo.appendChild(el('div', 'dest-via', destVia));
+  li.appendChild(destInfo);
+  const arrTime = el('div', 'arr-time');
+  const minClass = minutesInfo.value === 'ARR' || minutesInfo.value === 'BRD' ? 'arr-min arriving' : 'arr-min';
+  arrTime.appendChild(el('div', minClass, minutesInfo.value));
+  arrTime.appendChild(el('div', 'arr-unit', minutesInfo.label));
+  li.appendChild(arrTime);
+  return li;
+}
+
 function buildRailRows(trains) {
   const rows = [];
   for (const t of trains.slice(0, 8)) {
-    const { value, label } = formatMin(t?.Min);
-    const li = el('li', 'arrival-row');
+    const minutesInfo = formatMin(t?.Min);
     const badge = el('div', `line-badge ${lineClass(t?.Line)}`, lineInitial(t?.Line));
-    const destInfo = el('div', 'dest-info');
-    destInfo.appendChild(el('div', 'dest-name', t?.DestinationName ?? t?.Destination ?? 'Unknown'));
-    destInfo.appendChild(el('div', 'dest-via', t?.LocationName ?? ''));
-    const arrTime = el('div', 'arr-time');
-    const minClass = value === 'ARR' || value === 'BRD' ? 'arr-min arriving' : 'arr-min';
-    arrTime.appendChild(el('div', minClass, value));
-    arrTime.appendChild(el('div', 'arr-unit', label));
-    li.appendChild(badge);
-    li.appendChild(destInfo);
-    li.appendChild(arrTime);
-    rows.push(li);
+    const destName = t?.DestinationName ?? t?.Destination ?? 'Unknown';
+    const destVia = t?.LocationName ?? '';
+    rows.push(buildArrivalRow(badge, destName, destVia, minutesInfo));
   }
   return rows;
 }
@@ -164,24 +174,13 @@ function buildRailRows(trains) {
 function buildBusRows(predictions) {
   const rows = [];
   for (const p of predictions.slice(0, 8)) {
-    const { value, label } = p.error ? { value: 'ERR', label: 'Feed error' } : formatMin(String(p.minutes));
-    const li = el('li', 'arrival-row');
+    const minutesInfo = p.error ? { value: 'ERR', label: 'Feed error' } : formatMin(String(p.minutes));
     const badge = el('div', 'line-badge line--bus', p.route);
     if (p.routeColor) {
       badge.style.backgroundColor = p.routeColor;
       badge.style.color = p.routeTextColor || '#fff';
     }
-    const destInfo = el('div', 'dest-info');
-    destInfo.appendChild(el('div', 'dest-name', p.destination));
-    destInfo.appendChild(el('div', 'dest-via', p.direction));
-    const arrTime = el('div', 'arr-time');
-    const minClass = value === 'ARR' || value === 'BRD' ? 'arr-min arriving' : 'arr-min';
-    arrTime.appendChild(el('div', minClass, value));
-    arrTime.appendChild(el('div', 'arr-unit', label));
-    li.appendChild(badge);
-    li.appendChild(destInfo);
-    li.appendChild(arrTime);
-    rows.push(li);
+    rows.push(buildArrivalRow(badge, p.destination, p.direction, minutesInfo));
   }
   return rows;
 }
@@ -196,12 +195,12 @@ function updateAlerts(alerts) {
   if (!els.statusText || !els.statusDot || !els.alertStrip) return;
 
   if (alerts.hasAlerts && alerts.text) {
-    els.statusText.innerHTML = '<strong>Alert</strong>';
+    els.statusText.textContent = 'Alert';
     els.statusDot.classList.add('alert');
     els.alertStrip.textContent = alerts.text;
     els.alertStrip.hidden = false;
   } else {
-    els.statusText.innerHTML = '<strong>All lines normal</strong>';
+    els.statusText.textContent = 'All lines normal';
     els.statusDot.classList.remove('alert');
     els.alertStrip.hidden = true;
     els.alertStrip.textContent = '';

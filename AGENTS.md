@@ -5,8 +5,8 @@ Guidance for AI agents working in this repository. Harness- and model-agnostic â
 
 ## Project
 
-`next-arriving-metro`: a small Node/Express app that shows the next arriving WMATA rail and
-bus predictions for a configured station/stop. The backend proxies the WMATA API and the
+`next-arriving-metro`: a small Node/Express app that shows the next arriving Metro rail and
+bus predictions for a configured station/stop. The backend proxies the Metro API and the
 frontend polls `/api/arrivals`.
 
 ## Status
@@ -39,8 +39,8 @@ node -c <file>
 
 ## Data / credential rules
 
-- **The WMATA API key lives only in `.env`.** It is never logged, printed, or committed.
-- This app does not persist data. It reads live WMATA API responses and caches them in
+- **The Metro API key lives only in `.env`.** It is never logged, printed, or committed.
+- This app does not persist data. It reads live Metro API responses and caches them in
   memory only.
 
 ## Agent tooling
@@ -70,5 +70,5 @@ over them.
 
 - **Backend**: Node.js, Express, `node-fetch` v2, `dotenv`.
 - **Frontend**: static HTML/CSS/JS served from `public/`.
-- **External API**: WMATA (Washington Metropolitan Area Transit Authority) developer API.
+- **External API**: Metro (Washington Metropolitan Area Transit Authority) developer API.
 - **No database or build step** at this stage.

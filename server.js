@@ -1,9 +1,10 @@
 require('dotenv').config();
 
 const express = require('express');
-const StreamZip = require('node-stream-zip');
-const fs = require('fs');
+const os = require('os');
+const fs = require('fs').promises;
 const path = require('path');
+const StreamZip = require('node-stream-zip');
 const config = require('./config');
 const { parseRouteColors } = require('./lib/route-colors');
 
@@ -16,7 +17,7 @@ if (!KEY) {
 
 const cache = {};
 let busStops = {};
-const routeColors = {};
+let routeColors = {};
 
 async function fetchMetroData(path) {
 	const res = await fetch(`https://api.wmata.com${path}`,{
@@ -28,14 +29,40 @@ async function fetchMetroData(path) {
 	return res.json();
 }
 
+// Error tracking and retry logic
+const errorCounts = {
+	rail: 0,
+	bus: 0,
+	railAlerts: 0,
+	busAlerts: 0
+};
+
+function handleError(type, error) {
+	errorCounts[type]++;
+	console.error(`${type}: ${error.message} (attempt ${errorCounts[type]})`);
+	
+	// After 3 consecutive failures, log warning
+	if (errorCounts[type] === 3) {
+		console.warn(`${type}: Multiple consecutive failures, check WMATA API status`);
+	}
+}
+
+function handleSuccess(type) {
+	if (errorCounts[type] > 0) {
+		console.log(`${type}: Recovered after ${errorCounts[type]} failures`);
+	}
+	errorCounts[type] = 0;
+}
+
 async function updateRail() {
 	try {
 		const codes = config.station.codes.join(',');
 		const data = await fetchMetroData(`/StationPrediction.svc/json/GetPrediction/${codes}`);
 		cache.rail = { data: data.Trains,updated: Date.now(),error: null };
+		handleSuccess('rail');
 	} catch (e) {
 		cache.rail.error = e.message;
-		console.error('rail:',e.message);
+		handleError('rail', e);
 	}
 }
 
@@ -83,7 +110,7 @@ async function updateBus() {
 		const stops = busStops[route] || [];
 		for (const dir of stops) {
 			await new Promise(r => setTimeout(r, delay));
-			delay = 250;
+			delay = 100;
 			try {
 				const data = await fetchMetroData(
 					`/NextBusService.svc/json/jPredictions?StopID=${dir.stopId}`
@@ -113,50 +140,41 @@ async function updateBus() {
 	cache.bus = { data: results,updated: Date.now() };
 }
 
-//	TODO: Weather is not implemented from a UI standpoint yet.
-async function updateRailAlerts() {
+async function updateAlerts(type) {
 	try {
-		const data = await fetchMetroData(`/Incidents.svc/json/incidents`);
-		cache.railAlerts = { data: data.Incidents || [], updated: Date.now(), error: null };
+		const endpoint = type === 'rail' ? '/Incidents.svc/json/incidents' : '/Incidents.svc/json/busincidents';
+		const data = await fetchMetroData(endpoint);
+		cache[`${type}Alerts`] = { data: data[type === 'rail' ? 'Incidents' : 'BusIncidents'] || [], updated: Date.now(), error: null };
+		handleSuccess(`${type}Alerts`);
 	} catch (e) {
-		cache.railAlerts.error = e.message;
-		console.error('railAlerts:', e.message);
-	}
-}
-
-async function updateBusAlerts() {
-	try {
-		const data = await fetchMetroData(`/Incidents.svc/json/busincidents`);
-		cache.busAlerts = { data: data.BusIncidents || [], updated: Date.now(), error: null };
-	} catch (e) {
-		cache.busAlerts.error = e.message;
-		console.error('busAlerts:', e.message);
+		cache[`${type}Alerts`].error = e.message;
+		handleError(`${type}Alerts`, e);
 	}
 }
 
 async function updateRouteColors() {
-	const tmpDir = '/tmp/opencode';
+	const tmpDir = path.join(os.tmpdir(), 'metro-' + process.pid);
 	const zipPath = path.join(tmpDir, 'wmata-bus-gtfs.zip');
 	let zip;
 	try {
-		fs.mkdirSync(tmpDir, { recursive: true });
+		await fs.mkdir(tmpDir, { recursive: true });
 		const res = await fetch('https://api.wmata.com/gtfs/bus-gtfs-static.zip', {
 			headers: { 'api_key': KEY }
 		});
 		if (!res.ok) throw new Error(`GTFS ${res.status}`);
-		fs.writeFileSync(zipPath, Buffer.from(await res.arrayBuffer()));
+		await fs.writeFile(zipPath, Buffer.from(await res.arrayBuffer()));
 
 		zip = new StreamZip.async({ file: zipPath });
 		const routesTxt = await zip.entryData('routes.txt');
 		const colors = parseRouteColors(routesTxt);
-		for (const key of Object.keys(routeColors)) delete routeColors[key];
-		Object.assign(routeColors, colors);
+		routeColors = colors;
+		handleSuccess('routeColors');
 		console.log('route colors loaded:', Object.keys(routeColors).length);
 	} catch (e) {
-		console.error('route colors:', e.message);
+		handleError('routeColors', e);
 	} finally {
 		if (zip) await zip.close().catch(() => {});
-		try { fs.unlinkSync(zipPath); } catch {}
+		try { await fs.unlink(zipPath); } catch {}
 	}
 }
 
@@ -168,8 +186,8 @@ cache.busAlerts = { data: [], updated: Date.now(), error: null };
 
 // Poll API endpoints on a schedule.
 updateRail(); setInterval(updateRail,20_000);
-updateRailAlerts(); setInterval(updateRailAlerts,60_000);
-updateBusAlerts(); setInterval(updateBusAlerts,60_000);
+updateAlerts('rail'); setInterval(() => updateAlerts('rail'),60_000);
+updateAlerts('bus'); setInterval(() => updateAlerts('bus'),60_000);
 
 (async () => {
 	await Promise.all([updateRouteColors(), discoverBusStops()]);
