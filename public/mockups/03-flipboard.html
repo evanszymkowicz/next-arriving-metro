@@ -47,47 +47,44 @@
   .header {
     grid-column: 1 / -1;
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
     padding: 20px 32px;
     border-bottom: 1px solid var(--panel-border);
   }
   .header-left {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 20px;
+    gap: 16px;
   }
   .analog-clock {
-    width: 90px;
-    height: 90px;
+    width: 110px;
+    height: 110px;
   }
   .clock-bezel {
     fill: none;
     stroke: var(--text);
-    stroke-width: 2;
+    stroke-width: 4;
   }
   .clock-face {
     fill: var(--bg);
     stroke: var(--text);
-    stroke-width: 0.5;
+    stroke-width: 1;
   }
   .clock-hand {
     stroke: var(--text);
     stroke-linecap: round;
   }
-  .clock-hand.second { stroke: var(--arriving); stroke-width: 1; }
+  .clock-hand.hour { stroke-width: 5; }
+  .clock-hand.minute { stroke-width: 3; }
+  .clock-hand.second { stroke: var(--arriving); stroke-width: 1.5; }
   .station-name {
     font-size: 2.4rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--text);
-  }
-  .header-right {
-    font-family: var(--font-mono);
-    font-size: 1.4rem;
-    color: var(--text);
-    letter-spacing: 0.06em;
   }
   .panel {
     padding: 24px 28px;
@@ -278,14 +275,31 @@
     <div class="header-left">
       <svg class="analog-clock" viewBox="0 0 100 100" id="analog-clock">
         <circle class="clock-bezel" cx="50" cy="50" r="48"/>
-        <circle class="clock-face" cx="50" cy="50" r="45"/>
-        <line class="clock-hand hour" x1="50" y1="50" x2="50" y2="30" stroke-width="3"/>
-        <line class="clock-hand minute" x1="50" y1="50" x2="50" y2="20" stroke-width="2"/>
-        <line class="clock-hand second" x1="50" y1="55" x2="50" y2="15"/>
+        <circle class="clock-face" cx="50" cy="50" r="44"/>
+        <!-- hour ticks -->
+        <line x1="50" y1="8" x2="50" y2="16" stroke="var(--text)" stroke-width="2"/>
+        <line x1="50" y1="84" x2="50" y2="92" stroke="var(--text)" stroke-width="2"/>
+        <line x1="8" y1="50" x2="16" y2="50" stroke="var(--text)" stroke-width="2"/>
+        <line x1="84" y1="50" x2="92" y2="50" stroke="var(--text)" stroke-width="2"/>
+        <line x1="79" y1="21" x2="74.5" y2="27.5" stroke="var(--text)" stroke-width="1.5"/>
+        <line x1="79" y1="79" x2="74.5" y2="72.5" stroke="var(--text)" stroke-width="1.5"/>
+        <line x1="21" y1="79" x2="25.5" y2="72.5" stroke="var(--text)" stroke-width="1.5"/>
+        <line x1="21" y1="21" x2="25.5" y2="27.5" stroke="var(--text)" stroke-width="1.5"/>
+        <line x1="64.5" y1="10.7" x2="62" y2="18" stroke="var(--text)" stroke-width="1"/>
+        <line x1="35.5" y1="10.7" x2="38" y2="18" stroke="var(--text)" stroke-width="1"/>
+        <line x1="89.3" y1="35.5" x2="82" y2="38" stroke="var(--text)" stroke-width="1"/>
+        <line x1="89.3" y1="64.5" x2="82" y2="62" stroke="var(--text)" stroke-width="1"/>
+        <line x1="64.5" y1="89.3" x2="62" y2="82" stroke="var(--text)" stroke-width="1"/>
+        <line x1="35.5" y1="89.3" x2="38" y2="82" stroke="var(--text)" stroke-width="1"/>
+        <line x1="10.7" y1="64.5" x2="18" y2="62" stroke="var(--text)" stroke-width="1"/>
+        <line x1="10.7" y1="35.5" x2="18" y2="38" stroke="var(--text)" stroke-width="1"/>
+        <line class="clock-hand hour" x1="50" y1="50" x2="50" y2="28" stroke-width="5"/>
+        <line class="clock-hand minute" x1="50" y1="50" x2="50" y2="18" stroke-width="3"/>
+        <line class="clock-hand second" x1="50" y1="56" x2="50" y2="14"/>
+        <circle cx="50" cy="50" r="3" fill="var(--text)"/>
       </svg>
       <div class="station-name">Metro Center</div>
     </div>
-    <div class="header-right" id="digital-clock">--:--</div>
   </header>
   <section class="panel">
     <div class="panel-title">Trains</div>
@@ -428,9 +442,6 @@
     hands[0].setAttribute('transform', `rotate(${hourDeg} 50 50)`);
     hands[1].setAttribute('transform', `rotate(${minuteDeg} 50 50)`);
     hands[2].setAttribute('transform', `rotate(${secondDeg} 50 50)`);
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
-    document.getElementById('digital-clock').textContent = `${hh}:${mm}`;
   }
   updateClock();
   setInterval(updateClock, 1000);

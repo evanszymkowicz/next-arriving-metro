@@ -5,7 +5,7 @@
     "node-stream-zip": "^1.16.0"
   },
   "name": "next-arriving-metro",
-  "description": "Application for next arriving WMATA train and bus.",
+  "description": "Application for next arriving Metro train and bus.",
   "version": "1.0.0",
   "main": "server.js",
   "scripts": {

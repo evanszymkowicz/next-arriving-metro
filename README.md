@@ -1,2 +1,2 @@
 # next-arriving-metro
-Application for next arriving WMATA train and bus.
+Application for next arriving Metro train and bus.

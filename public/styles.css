@@ -300,7 +300,7 @@ html, body {
 }
 
 [data-mode="dark"] .theme-icon-moon {
-  display: block;
+  display: inline;
 }
 
 .error-toast {
