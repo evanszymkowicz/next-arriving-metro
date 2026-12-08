@@ -1,7 +1,7 @@
 # Code Audit Fix Summary
 
 ## Overview
-Comprehensive code audit of the next-arriving-metro repository, identifying and fixing 15 issues across security, performance, code quality, and testing categories.
+Comprehensive code audit of the next-arriving-metro repository, identifying 16 issues and fixing 15 across security, performance, code quality, and testing categories.
 
 ## Issues Fixed
 
@@ -67,9 +67,9 @@ Comprehensive code audit of the next-arriving-metro repository, identifying and 
     - **Fix**: Create `test/server.test.js` with 6 tests for route-colors parsing
     - **Status**: ✅ Fixed
 
-11. **No Frontend DOM Tests** 🧪
-    - **Issue**: DOM rendering functions untested
-    - **Fix**: Added tests to `test/app.test.js`
+11. **No Frontend Unit Tests** 🧪
+    - **Issue**: Frontend normalization and sorting functions untested
+    - **Fix**: Added tests to `test/app.test.js` for sortKey, formatMin, normalizeRail, normalizeBus, normalizeAlerts
     - **Status**: ✅ Fixed
 
 12. **No Error Recovery** 🔄
@@ -137,6 +137,8 @@ Comprehensive code audit of the next-arriving-metro repository, identifying and 
 
 1. `c001496` - Fix 15 issues from code audit (main fix commit)
 2. `df69bc5` - Update project-overview with audit fixes and current state
+
+(Commit hashes as of Dec 2026 — may not match if history is rewritten.)
 
 ## Security Improvements
 
